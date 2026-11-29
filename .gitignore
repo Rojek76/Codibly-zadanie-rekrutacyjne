@@ -1,0 +1,14 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# env files with secrets
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
