@@ -15,6 +15,8 @@ import java.util.List;
 @RequestMapping("/api/energy")
 public class EnergyController {
 
+    private static final String HOURS_MESSAGE = "Charging time must be between 1 and 6 full hours";
+
     private final EnergyMixService energyMixService;
     private final ChargingWindowService chargingWindowService;
 
@@ -36,7 +38,10 @@ public class EnergyController {
      */
     @GetMapping("/best-window")
     public ChargingWindowResponse getBestWindow(
-            @RequestParam @Min(ChargingWindowService.MIN_HOURS) @Max(ChargingWindowService.MAX_HOURS) int hours) {
+            @RequestParam
+            @Min(value = ChargingWindowService.MIN_HOURS, message = HOURS_MESSAGE)
+            @Max(value = ChargingWindowService.MAX_HOURS, message = HOURS_MESSAGE)
+            int hours) {
         return chargingWindowService.findBestWindow(hours);
     }
 }
