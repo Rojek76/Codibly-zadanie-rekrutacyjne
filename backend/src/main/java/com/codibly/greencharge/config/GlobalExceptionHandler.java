@@ -1,5 +1,6 @@
 package com.codibly.greencharge.config;
 
+import com.codibly.greencharge.energy.NoChargingWindowException;
 import com.codibly.greencharge.energy.client.EnergyDataUnavailableException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -19,6 +20,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
                 "Energy mix data is temporarily unavailable. Please try again in a moment.");
         problem.setTitle("Energy data unavailable");
+        return problem;
+    }
+
+    @ExceptionHandler(NoChargingWindowException.class)
+    ProblemDetail handleNoChargingWindow(NoChargingWindowException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
+        problem.setTitle("Not enough forecast data");
         return problem;
     }
 }

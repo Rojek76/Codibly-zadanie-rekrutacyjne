@@ -1,8 +1,12 @@
 package com.codibly.greencharge.energy;
 
+import com.codibly.greencharge.energy.dto.ChargingWindowResponse;
 import com.codibly.greencharge.energy.dto.DailyMixResponse;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -12,9 +16,11 @@ import java.util.List;
 public class EnergyController {
 
     private final EnergyMixService energyMixService;
+    private final ChargingWindowService chargingWindowService;
 
-    public EnergyController(EnergyMixService energyMixService) {
+    public EnergyController(EnergyMixService energyMixService, ChargingWindowService chargingWindowService) {
         this.energyMixService = energyMixService;
+        this.chargingWindowService = chargingWindowService;
     }
 
     /**
@@ -23,5 +29,14 @@ public class EnergyController {
     @GetMapping("/mix")
     public List<DailyMixResponse> getDailyMix() {
         return energyMixService.getDailyMix();
+    }
+
+    /**
+     * Cleanest time to charge for the given number of full hours (1-6), based on the 2-day forecast.
+     */
+    @GetMapping("/best-window")
+    public ChargingWindowResponse getBestWindow(
+            @RequestParam @Min(ChargingWindowService.MIN_HOURS) @Max(ChargingWindowService.MAX_HOURS) int hours) {
+        return chargingWindowService.findBestWindow(hours);
     }
 }
