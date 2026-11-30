@@ -10,8 +10,8 @@ Zadanie rekrutacyjne Codibly IT Academy 2026.
 
 | | |
 |---|---|
-| **Aplikacja** | _LINK_FRONTEND_ |
-| **API** | _LINK_BACKEND_ (np. `/api/energy/mix`) |
+| **Aplikacja** | https://codibly-zadanie-rekrutacyjne.vercel.app |
+| **API** | https://greencharger-api.onrender.com (np. [`/api/energy/mix`](https://greencharger-api.onrender.com/api/energy/mix)) |
 
 > Backend działa na darmowym planie Render, który usypia serwis po ~15 min bezczynności.
 > Pierwsze wejście może trwać do minuty - aplikacja pokazuje wtedy komunikat, że serwer się wybudza.
