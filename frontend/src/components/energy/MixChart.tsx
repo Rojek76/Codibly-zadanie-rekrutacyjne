@@ -11,10 +11,11 @@ import { DAY_NAMES } from './mixUtils';
 export function MixChart({ days }: { days: DailyMix[] }) {
   const withData = days.filter((d) => d.slotCount > 0);
   const fuels = orderedFuels(withData.flatMap((d) => Object.keys(d.fuels)));
-  const rows = withData.map((day) => ({
-    name: `${DAY_NAMES[days.indexOf(day)] ?? ''} · ${formatDay(day.date)}`,
-    ...day.fuels,
-  }));
+  // short axis labels: "Today", "Tomorrow", then the date
+  const rows = withData.map((day) => {
+    const index = days.indexOf(day);
+    return { name: index < 2 ? DAY_NAMES[index] : formatDay(day.date), ...day.fuels };
+  });
 
   if (rows.length === 0) {
     return <p className="muted">No data to show.</p>;
@@ -27,7 +28,7 @@ export function MixChart({ days }: { days: DailyMix[] }) {
           <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 0 }} barSize={28}>
             <CartesianGrid horizontal={false} stroke="var(--border)" />
             <XAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" />
-            <YAxis type="category" dataKey="name" width={170} />
+            <YAxis type="category" dataKey="name" width={84} />
             <Tooltip
               formatter={(value, name) => [formatPercent(Number(value)), fuelInfo(String(name)).label]}
               cursor={{ fill: 'var(--surface-2)' }}
@@ -38,7 +39,7 @@ export function MixChart({ days }: { days: DailyMix[] }) {
                 color: 'var(--text)',
               }}
             />
-            <Legend formatter={(value) => fuelInfo(String(value)).label} />
+            <Legend itemSorter={null} formatter={(value) => fuelInfo(String(value)).label} />
             {fuels.map((fuel) => (
               <Bar key={fuel} dataKey={fuel} stackId="mix" fill={fuelInfo(fuel).color} isAnimationActive={false} />
             ))}
