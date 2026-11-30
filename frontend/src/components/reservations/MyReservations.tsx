@@ -90,7 +90,7 @@ interface ItemProps {
 function ReservationItem({ reservation: r, now, onCancelled }: ItemProps) {
   const { t } = useI18n();
   const errorText = useErrorText();
-  const cancel = useCancelReservation();
+  const cancel = useCancelReservation(onCancelled);
   const [confirming, setConfirming] = useState(false);
 
   const ended = new Date(r.endTime) <= now;
@@ -125,7 +125,7 @@ function ReservationItem({ reservation: r, now, onCancelled }: ItemProps) {
                 type="button"
                 className="btn btn--danger btn--small"
                 disabled={cancel.isPending}
-                onClick={() => cancel.mutate(r.id, { onSuccess: () => onCancelled?.() })}
+                onClick={() => cancel.mutate(r.id)}
               >
                 {t('list.confirmYes')}
               </button>

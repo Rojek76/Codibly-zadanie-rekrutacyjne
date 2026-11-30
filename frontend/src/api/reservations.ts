@@ -40,10 +40,15 @@ export function useCreateReservation() {
   });
 }
 
-export function useCancelReservation() {
+/**
+ * @param onSuccess passed here and not to mutate(): mutate() callbacks are skipped when the component
+ * unmounts first, which happens here - the cancelled item disappears from the list after the refetch
+ */
+export function useCancelReservation(onSuccess?: () => void) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => apiFetch<void>(`/api/reservations/${id}`, { method: 'DELETE', headers: userHeaders() }),
+    onSuccess,
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['reservations'] }),
   });
 }
