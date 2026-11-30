@@ -1,4 +1,5 @@
 import { useEnergyMix } from '../api/energy';
+import { BestWindowCard } from '../components/energy/BestWindowCard';
 import { DayCards } from '../components/energy/DayCards';
 import { MixChart } from '../components/energy/MixChart';
 import { ErrorMessage, Loading } from '../components/StatusMessage';
@@ -36,6 +37,10 @@ export default function EnergyPage() {
             </div>
           </div>
         )}
+      </section>
+
+      <section>
+        <BestWindowCard days={mix.data} />
       </section>
     </>
   );
