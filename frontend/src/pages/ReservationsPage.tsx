@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useChargers } from '../api/reservations';
-import { defaultDraft, type Draft } from '../components/reservations/draft';
+import { defaultDraft, draftFromParams, type Draft } from '../components/reservations/draft';
 import { MyReservations } from '../components/reservations/MyReservations';
 import { ReservationForm } from '../components/reservations/ReservationForm';
 import { WeekCalendar } from '../components/reservations/WeekCalendar';
@@ -10,9 +11,19 @@ import { useI18n } from '../i18n/I18nProvider';
 export default function ReservationsPage() {
   const { t } = useI18n();
   const chargers = useChargers();
-  const [draft, setDraft] = useState<Draft>(() => defaultDraft());
-  const [notice, setNotice] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  // "?start=...&hours=..." comes from the "book this time" button of the best charging window
+  const [prefill] = useState(() => draftFromParams(searchParams));
+  const [draft, setDraft] = useState<Draft>(() => (prefill ? { ...prefill, chargerId: null } : defaultDraft()));
+  const [notice, setNotice] = useState<string | null>(() => (prefill ? t('form.prefilled') : null));
   const formRef = useRef<HTMLDivElement>(null);
+
+  // the params did their job - drop them so a refresh doesn't fill the form again
+  useEffect(() => {
+    if (searchParams.has('start')) {
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   // preselect the first charger once they are loaded
   useEffect(() => {

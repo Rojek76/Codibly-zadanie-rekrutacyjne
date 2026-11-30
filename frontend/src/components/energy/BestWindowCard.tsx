@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { useBestWindow } from '../../api/energy';
 import type { DailyMix } from '../../api/types';
 import { useI18n } from '../../i18n/I18nProvider';
@@ -84,6 +85,17 @@ export function BestWindowCard({ days }: Props) {
                     avg: formatPercent(forecastAverage),
                   })}
             </p>
+            <div className="window-result__actions">
+              <Link
+                className="btn"
+                to={`/reservations?${new URLSearchParams({
+                  start: result.data.start,
+                  hours: String(result.data.durationHours),
+                })}`}
+              >
+                {t('window.book')} →
+              </Link>
+            </div>
           </div>
         )}
       </div>
