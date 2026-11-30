@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useCancelReservation, useMyReservations } from '../../api/reservations';
 import type { Reservation } from '../../api/types';
 import { useI18n } from '../../i18n/I18nProvider';
+import { downloadFile, toCsv, toIcs } from '../../lib/export';
 import { formatRange } from '../../lib/format';
 import { ErrorMessage, Loading, useErrorText } from '../StatusMessage';
 
@@ -21,6 +22,24 @@ export function MyReservations() {
         <h2 id="my-reservations" className="section-title">
           {t('list.title')}
         </h2>
+        {upcoming.length > 0 && (
+          <div className="export-actions">
+            <button
+              type="button"
+              className="btn btn--ghost btn--small"
+              onClick={() => downloadFile('greencharge-reservations.ics', toIcs(upcoming), 'text/calendar')}
+            >
+              📅 {t('list.exportIcs')}
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost btn--small"
+              onClick={() => downloadFile('greencharge-reservations.csv', toCsv(all), 'text/csv')}
+            >
+              {t('list.exportCsv')}
+            </button>
+          </div>
+        )}
       </div>
 
       {reservations.isPending && <Loading />}
@@ -115,9 +134,20 @@ function ReservationItem({ reservation: r, now, onCancelled }: ItemProps) {
               </button>
             </>
           ) : (
-            <button type="button" className="btn btn--ghost btn--small" onClick={() => setConfirming(true)}>
-              {t('list.cancel')}
-            </button>
+            <>
+              <button
+                type="button"
+                className="btn btn--ghost btn--small btn--icon"
+                onClick={() => downloadFile(`greencharge-${r.id}.ics`, toIcs([r]), 'text/calendar')}
+                aria-label={t('list.addOne')}
+                title={t('list.addOne')}
+              >
+                <span aria-hidden="true">📅</span>
+              </button>
+              <button type="button" className="btn btn--ghost btn--small" onClick={() => setConfirming(true)}>
+                {t('list.cancel')}
+              </button>
+            </>
           )}
         </div>
       )}
