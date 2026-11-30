@@ -1,6 +1,8 @@
 import type { DailyMix } from '../../api/types';
+import type { MessageKey } from '../../i18n/messages';
 
-export const DAY_NAMES = ['Today', 'Tomorrow', 'Day after tomorrow'];
+/** Names of the three days returned by the API, in order. */
+export const DAY_NAMES: MessageKey[] = ['day.today', 'day.tomorrow', 'day.dayAfter'];
 
 /** Date of the day with the highest clean energy share, or null if no day has data. */
 export function cleanestDate(days: DailyMix[]): string | null {

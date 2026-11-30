@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useBestWindow } from '../../api/energy';
 import type { DailyMix } from '../../api/types';
-import { formatDateTime, formatPercent, timeZoneName } from '../../lib/format';
+import { useI18n } from '../../i18n/I18nProvider';
+import { formatDateTime, formatNumber, formatPercent, timeZoneName } from '../../lib/format';
 import { ErrorMessage, Loading } from '../StatusMessage';
 import { weightedCleanShare } from './mixUtils';
 
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function BestWindowCard({ days }: Props) {
+  const { t } = useI18n();
   const [selected, setSelected] = useState(3);
   const [requested, setRequested] = useState<number | null>(null);
   const result = useBestWindow(requested);
@@ -29,61 +31,58 @@ export function BestWindowCard({ days }: Props) {
     <div className="card">
       <div className="card__header">
         <div>
-          <h2 className="section-title">Find the best time to charge</h2>
-          <p className="muted">
-            We look through the forecast for tomorrow and the day after and find the hours with the most clean energy.
-          </p>
+          <h2 className="section-title">{t('window.title')}</h2>
+          <p className="muted">{t('window.subtitle')}</p>
         </div>
       </div>
 
       <form className="window-form" onSubmit={submit}>
         <fieldset className="field">
-          <legend id="hours-label">How long do you need to charge?</legend>
+          <legend id="hours-label">{t('window.howLong')}</legend>
           <div className="segmented" role="group" aria-labelledby="hours-label">
             {HOURS.map((h) => (
               <button key={h} type="button" aria-pressed={selected === h} onClick={() => setSelected(h)}>
-                {h} h
+                {t('hours', { n: h })}
               </button>
             ))}
           </div>
         </fieldset>
         <button type="submit" className="btn" disabled={result.isFetching}>
-          Find the cleanest time
+          {t('window.submit')}
         </button>
       </form>
 
       <div aria-live="polite">
-        {result.isFetching && <Loading label="Searching the forecast…" />}
+        {result.isFetching && <Loading label={t('window.searching')} />}
         {result.isError && !result.isFetching && <ErrorMessage error={result.error} onRetry={() => result.refetch()} />}
         {result.data && !result.isFetching && (
           <div className="window-result">
             <div className="window-result__share">
               <strong>{formatPercent(result.data.cleanEnergyShare)}</strong>
-              <span className="muted">clean energy on average</span>
+              <span className="muted">{t('window.cleanAvg')}</span>
             </div>
             <dl className="window-result__times">
               <div>
-                <dt>Start</dt>
+                <dt>{t('window.start')}</dt>
                 <dd>{formatDateTime(result.data.start)}</dd>
               </div>
               <div>
-                <dt>End</dt>
+                <dt>{t('window.end')}</dt>
                 <dd>{formatDateTime(result.data.end)}</dd>
               </div>
               <div>
-                <dt>Duration</dt>
-                <dd>{result.data.durationHours} h</dd>
+                <dt>{t('window.duration')}</dt>
+                <dd>{t('hours', { n: result.data.durationHours })}</dd>
               </div>
             </dl>
             <p className="muted window-result__note">
-              Times in your time zone ({timeZoneName()}).
-              {forecastAverage !== null && (
-                <>
-                  {' '}
-                  That's {(result.data.cleanEnergyShare - forecastAverage).toFixed(1)} percentage points above the
-                  average for these two days ({formatPercent(forecastAverage)}).
-                </>
-              )}
+              {t('window.timeZone', { tz: timeZoneName() })}
+              {forecastAverage !== null &&
+                ' ' +
+                  t('window.compare', {
+                    diff: formatNumber(result.data.cleanEnergyShare - forecastAverage),
+                    avg: formatPercent(forecastAverage),
+                  })}
             </p>
           </div>
         )}

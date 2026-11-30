@@ -1,22 +1,36 @@
 import { NavLink, Outlet } from 'react-router-dom';
+import { useI18n } from '../i18n/I18nProvider';
 
 export function Layout() {
+  const { t, lang, setLang } = useI18n();
+
   return (
     <div className="app">
       <header className="header">
         <div className="container header__inner">
-          <NavLink to="/" className="brand" aria-label="GreenCharge home">
+          <NavLink to="/" className="brand" aria-label="GreenCharge">
             <img src="/favicon.svg" alt="" width={28} height={28} />
             <span>GreenCharge</span>
           </NavLink>
-          <nav className="nav" aria-label="Main">
+          <nav className="nav" aria-label={t('nav.main')}>
             <NavLink to="/" end className="nav__link">
-              Energy &amp; best time
+              {t('nav.energy')}
             </NavLink>
             <NavLink to="/reservations" className="nav__link">
-              Reservations
+              {t('nav.reservations')}
             </NavLink>
           </nav>
+          <div className="header__actions">
+            <button
+              type="button"
+              className="btn btn--ghost btn--small"
+              onClick={() => setLang(lang === 'en' ? 'pl' : 'en')}
+              aria-label={t('lang.switchLabel')}
+              lang={lang === 'en' ? 'pl' : 'en'}
+            >
+              {t('lang.switch')}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -26,11 +40,11 @@ export function Layout() {
 
       <footer className="footer">
         <div className="container">
-          Energy data:{' '}
+          {t('footer.data')}{' '}
           <a href="https://carbonintensity.org.uk/" target="_blank" rel="noreferrer">
             Carbon Intensity API (National Energy System Operator)
           </a>
-          . Clean energy = biomass, nuclear, hydro, wind and solar.
+          . {t('footer.clean')}
         </div>
       </footer>
     </div>

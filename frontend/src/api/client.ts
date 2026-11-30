@@ -2,13 +2,16 @@ import type { ProblemDetail } from './types';
 
 const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8080').replace(/\/$/, '');
 
-/** Error with a message that is safe to show to the user. */
+/**
+ * Error from an API call. {@code serverMessage} is the human readable `detail` the backend sent,
+ * if any; otherwise the UI shows a generic message based on {@code status} (0 = network error).
+ */
 export class ApiError extends Error {
   constructor(
-    message: string,
     readonly status: number,
+    readonly serverMessage: string | null,
   ) {
-    super(message);
+    super(serverMessage ?? (status === 0 ? 'Network error' : `HTTP ${status}`));
     this.name = 'ApiError';
   }
 }
@@ -26,11 +29,11 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     });
   } catch {
     // network error, CORS, server down...
-    throw new ApiError('Cannot reach the server. Check your connection and try again.', 0);
+    throw new ApiError(0, null);
   }
 
   if (!response.ok) {
-    throw new ApiError(await errorMessage(response), response.status);
+    throw new ApiError(response.status, await problemDetail(response));
   }
   if (response.status === 204) {
     return undefined as T;
@@ -38,14 +41,11 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   return (await response.json()) as T;
 }
 
-async function errorMessage(response: Response): Promise<string> {
+async function problemDetail(response: Response): Promise<string | null> {
   try {
     const problem = (await response.json()) as ProblemDetail;
-    if (problem.detail) {
-      return problem.detail;
-    }
+    return problem.detail ?? null;
   } catch {
-    // body wasn't JSON
+    return null; // body wasn't JSON
   }
-  return `Something went wrong (HTTP ${response.status}). Please try again.`;
 }

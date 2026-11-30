@@ -9,24 +9,31 @@ describe('apiFetch', () => {
     await expect(apiFetch('/api/chargers')).resolves.toEqual([{ id: 1 }]);
   });
 
-  it('uses the problem detail from the API as the error message', async () => {
+  it('keeps the problem detail from the API', async () => {
     mockFetch(() => jsonResponse({ status: 409, detail: 'Charger LDN-01 is already booked' }, 409));
 
     const error = await apiFetch('/api/reservations').catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).status).toBe(409);
-    expect((error as ApiError).message).toBe('Charger LDN-01 is already booked');
+    expect((error as ApiError).serverMessage).toBe('Charger LDN-01 is already booked');
   });
 
-  it('falls back to a generic message when the error body is not JSON', async () => {
+  it('has no server message when the error body is not JSON', async () => {
     mockFetch(() => new Response('Bad gateway', { status: 502 }));
-    await expect(apiFetch('/api/energy/mix')).rejects.toThrow('Something went wrong (HTTP 502)');
+
+    const error = (await apiFetch('/api/energy/mix').catch((e: unknown) => e)) as ApiError;
+
+    expect(error.status).toBe(502);
+    expect(error.serverMessage).toBeNull();
   });
 
-  it('explains network errors in plain words', async () => {
+  it('reports network errors as status 0', async () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))));
-    await expect(apiFetch('/api/energy/mix')).rejects.toThrow(/cannot reach the server/i);
+
+    const error = (await apiFetch('/api/energy/mix').catch((e: unknown) => e)) as ApiError;
+
+    expect(error.status).toBe(0);
   });
 
   it('returns undefined for 204 No Content', async () => {

@@ -1,7 +1,8 @@
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { DailyMix } from '../../api/types';
+import { useI18n } from '../../i18n/I18nProvider';
 import { formatDay, formatPercent } from '../../lib/format';
-import { fuelInfo, orderedFuels } from './fuels';
+import { fuelInfo, fuelLabel, orderedFuels } from './fuels';
 import { DAY_NAMES } from './mixUtils';
 
 /**
@@ -9,16 +10,17 @@ import { DAY_NAMES } from './mixUtils';
  * so it's easy to compare the green part between days.
  */
 export function MixChart({ days }: { days: DailyMix[] }) {
+  const { t } = useI18n();
   const withData = days.filter((d) => d.slotCount > 0);
   const fuels = orderedFuels(withData.flatMap((d) => Object.keys(d.fuels)));
   // short axis labels: "Today", "Tomorrow", then the date
   const rows = withData.map((day) => {
     const index = days.indexOf(day);
-    return { name: index < 2 ? DAY_NAMES[index] : formatDay(day.date), ...day.fuels };
+    return { name: index < 2 ? t(DAY_NAMES[index]) : formatDay(day.date), ...day.fuels };
   });
 
   if (rows.length === 0) {
-    return <p className="muted">No data to show.</p>;
+    return <p className="muted">{t('chart.noData')}</p>;
   }
 
   return (
@@ -30,7 +32,7 @@ export function MixChart({ days }: { days: DailyMix[] }) {
             <XAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" />
             <YAxis type="category" dataKey="name" width={84} />
             <Tooltip
-              formatter={(value, name) => [formatPercent(Number(value)), fuelInfo(String(name)).label]}
+              formatter={(value, name) => [formatPercent(Number(value)), fuelLabel(String(name), t)]}
               cursor={{ fill: 'var(--surface-2)' }}
               contentStyle={{
                 background: 'var(--surface)',
@@ -39,7 +41,7 @@ export function MixChart({ days }: { days: DailyMix[] }) {
                 color: 'var(--text)',
               }}
             />
-            <Legend itemSorter={null} formatter={(value) => fuelInfo(String(value)).label} />
+            <Legend itemSorter={null} formatter={(value) => fuelLabel(String(value), t)} />
             {fuels.map((fuel) => (
               <Bar key={fuel} dataKey={fuel} stackId="mix" fill={fuelInfo(fuel).color} isAnimationActive={false} />
             ))}
@@ -48,12 +50,12 @@ export function MixChart({ days }: { days: DailyMix[] }) {
       </div>
 
       <details className="table-toggle">
-        <summary>Show as table</summary>
+        <summary>{t('chart.showTable')}</summary>
         <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
-                <th scope="col">Source</th>
+                <th scope="col">{t('chart.source')}</th>
                 {withData.map((day) => (
                   <th scope="col" key={day.date}>
                     {formatDay(day.date)}
@@ -65,8 +67,8 @@ export function MixChart({ days }: { days: DailyMix[] }) {
               {fuels.map((fuel) => (
                 <tr key={fuel}>
                   <th scope="row">
-                    {fuelInfo(fuel).label}
-                    {fuelInfo(fuel).clean && <span className="visually-hidden"> (clean)</span>}
+                    {fuelLabel(fuel, t)}
+                    {fuelInfo(fuel).clean && <span className="visually-hidden"> {t('chart.clean')}</span>}
                   </th>
                   {withData.map((day) => (
                     <td key={day.date}>{formatPercent(day.fuels[fuel] ?? 0)}</td>
@@ -74,7 +76,7 @@ export function MixChart({ days }: { days: DailyMix[] }) {
                 </tr>
               ))}
               <tr className="table__total">
-                <th scope="row">Clean energy total</th>
+                <th scope="row">{t('chart.cleanTotal')}</th>
                 {withData.map((day) => (
                   <td key={day.date}>{formatPercent(day.cleanEnergyShare)}</td>
                 ))}

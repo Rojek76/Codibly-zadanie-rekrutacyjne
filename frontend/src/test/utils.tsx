@@ -3,14 +3,17 @@ import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
+import { I18nProvider, type Lang } from '../i18n/I18nProvider';
 
-/** Renders with a fresh query client (no retries) and a router. */
-export function renderWithProviders(ui: ReactElement, { route = '/' } = {}) {
+/** Renders with a fresh query client (no retries), a router and English texts. */
+export function renderWithProviders(ui: ReactElement, { route = '/', lang = 'en' as Lang } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   return render(
-    <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
-    </QueryClientProvider>,
+    <I18nProvider lang={lang}>
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+      </QueryClientProvider>
+    </I18nProvider>,
   );
 }
 
