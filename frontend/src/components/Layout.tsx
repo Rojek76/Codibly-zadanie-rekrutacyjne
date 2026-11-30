@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useI18n } from '../i18n/I18nProvider';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Layout() {
   const { t, lang, setLang } = useI18n();
@@ -21,6 +22,7 @@ export function Layout() {
             </NavLink>
           </nav>
           <div className="header__actions">
+            <ThemeToggle />
             <button
               type="button"
               className="btn btn--ghost btn--small"

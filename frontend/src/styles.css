@@ -630,3 +630,10 @@ h3 {
     grid-template-columns: 1fr;
   }
 }
+
+.btn--icon {
+  width: 36px;
+  height: 34px;
+  padding: 0;
+  font-size: 1rem;
+}

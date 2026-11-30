@@ -6,6 +6,13 @@
     <meta name="description" content="Check how green the GB energy mix is, find the cleanest time to charge your EV and book a charger." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>GreenCharge</title>
+    <script>
+      // apply the saved theme before the first paint (no light flash in dark mode)
+      try {
+        var theme = localStorage.getItem('greencharge.theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
